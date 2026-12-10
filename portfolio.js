@@ -38,7 +38,7 @@ discordButton.addEventListener('click', async () => {
   }
 });
 document.querySelector('#contact').addEventListener('close', () => {
-  discordStatus.textContent = 'Copy username';
+  discordStatus.textContent = '';
 });
 
 const playbackStatus = document.querySelector('#playback-status');
@@ -125,7 +125,6 @@ function createTuningEffect(media, poster) {
 for (const media of document.querySelectorAll('.project-media')) {
   const video = media.querySelector('video');
   const watch = media.querySelector('.watch');
-  const mediaLabel = watch.querySelector('.watch-type');
   const tuning = createTuningEffect(media, media.querySelector('img'));
   const close = document.createElement('button');
   close.className = 'close fullscreen-close';
@@ -191,7 +190,7 @@ for (const media of document.querySelectorAll('.project-media')) {
     media.classList.add('is-previewing');
   });
   video.addEventListener('error', () => {
-    mediaLabel.textContent = 'Video unavailable';
+    watch.title = 'Video unavailable';
     tuning.reset();
     media.classList.remove('is-previewing');
   });
@@ -231,13 +230,15 @@ const gallery = document.querySelector('.gallery-viewport');
 if (gallery) setupGallery(gallery);
 
 function setupGallery(gallery) {
-  const previous = document.querySelector('[data-step="-1"]');
-  const next = document.querySelector('[data-step="1"]');
+  const controls = document.querySelector('.gallery-controls');
+  const previous = controls.querySelector('[data-step="-1"]');
+  const next = controls.querySelector('[data-step="1"]');
   const artDialog = document.querySelector('#art-lightbox');
   const artTitle = document.querySelector('#art-title');
   const artFull = document.querySelector('#art-full');
 
   function updateGalleryControls() {
+    controls.hidden = gallery.scrollWidth <= gallery.clientWidth + 2;
     previous.disabled = gallery.scrollLeft <= 2;
     next.disabled = gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 2;
   }
@@ -253,11 +254,12 @@ function setupGallery(gallery) {
   addEventListener('resize', updateGalleryControls);
   updateGalleryControls();
 
-  for (const card of gallery.querySelectorAll('[data-art]')) {
+  for (const card of gallery.querySelectorAll('.art-card')) {
     card.addEventListener('click', () => {
-      artTitle.textContent = card.querySelector('span').firstChild.textContent.trim();
-      artFull.alt = card.querySelector('img').alt;
-      artFull.src = card.dataset.art;
+      const artwork = card.querySelector('img');
+      artTitle.textContent = card.getAttribute('aria-label');
+      artFull.alt = artwork.alt;
+      artFull.src = artwork.src;
       artDialog.showModal();
     });
   }
